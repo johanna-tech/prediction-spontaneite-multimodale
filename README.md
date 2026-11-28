@@ -42,16 +42,19 @@ Mesurer automatiquement des comportements humains comme la spontanéité ouvre l
 
 ## 📈 Résultats
 
-| Modèle | RMSE ↓ | R² ↑ | Pearson ↑ | CCC ↑ |
-|---|---|---|---|---|
-| Régression linéaire | 0,394 | 0,22 | 0,47 | 0,36 |
-| Ridge | 0,394 | 0,22 | 0,47 | 0,36 |
-| **MLP Regressor** | **0,133** | **0,91** | **0,96** | **0,95** |
+Les modèles ont été évalués de deux façons : sur les données d'entraînement, puis par **validation croisée à 5 plis** (sur des données jamais vues), dans `Validation_croisee.ipynb`.
 
-> ⚠️ Ces scores sont mesurés sur les données d'entraînement : la variable cible n'étant pas disponible pour l'ensemble de test, celui-ci a servi à générer les prédictions finales. Une validation croisée permettra d'estimer la performance réelle sur des données inédites (voir *Pistes d'amélioration*).
+| Modèle | R² entraînement | R² validation croisée | CCC validation croisée |
+|---|---|---|---|
+| Régression linéaire | 0,22 | -0,11 | 0,12 |
+| Ridge (alpha = 0,01) | 0,22 | -0,11 | 0,12 |
+| MLP Regressor | 0,91 | -0,35 | 0,26 |
+| SVR (noyau RBF) | – | 0,02 | 0,16 |
+| k plus proches voisins (k = 10) | – | **0,04** | 0,14 |
 
 ### 💡 Ce que j'en retiens
-- La relation entre les signaux et la spontanéité est **fortement non linéaire** : les modèles linéaires plafonnent à R² = 0,22, alors que le réseau de neurones capte beaucoup mieux la structure des données.
+- **Diagnostic de sur-apprentissage :** le MLP atteint R² = 0,91 sur ses données d'entraînement, mais R² = -0,35 sur des données nouvelles. Il mémorise le bruit au lieu d'apprendre une relation générale.
+- **Aucun modèle testé ne généralise vraiment** à partir de ces 29 composantes principales (meilleur R² ≈ 0,04) : peu d'observations (218), une cible bruitée, et une ACP qui garde la variance des données sans garantir qu'elle soit liée à la spontanéité.
 - Le **CCC** est plus exigeant que la corrélation de Pearson, car il pénalise aussi les écarts d'échelle et de moyenne entre prédictions et valeurs réelles.
 
 ## 🚀 Lancer le projet
@@ -69,15 +72,16 @@ jupyter notebook EFEMBA_EXAMEN.ipynb
 ├── EFEMBA_EXAMEN.ipynb          # Notebook principal (analyse, ACP, modèles)
 ├── Jeu_De_Donne_Training-2.csv  # Données d'entraînement après réduction
 ├── Jeu_De_Donne_Test.csv        # Données de test après réduction
+├── Validation_croisee.ipynb     # Performance réelle (validation croisée)
 ├── requirements.txt
 └── README.md
 ```
 
 ## 🔭 Pistes d'amélioration
-- Évaluer les modèles par **validation croisée k-fold** pour mesurer la généralisation
+- Sélectionner les variables selon leur lien avec la cible plutôt que par ACP
+- Comparer chaque modalité séparément (physiologique, regard, visage) pour savoir laquelle porte le signal
+- Valider par participant (*GroupKFold*) pour mesurer la généralisation à une nouvelle personne
 - Ajuster l'ACP sur l'entraînement uniquement, puis l'appliquer au test (`pca.transform`)
-- Optimiser les hyperparamètres du MLP et tester des modèles d'ensemble (Random Forest, XGBoost)
-- Mesurer l'importance relative de chaque modalité (physiologique, oculaire, faciale)
 
 ## 👩‍💻 Auteure
 
